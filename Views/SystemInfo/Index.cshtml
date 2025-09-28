@@ -1,0 +1,939 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>معلومات النظام - حاسبة المعدل التراكمي</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #f39c12;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f1c40f;
+            --info-color: #3498db;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+            padding-top: 80px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin: 2rem auto 3rem;
+            padding: 3rem 0;
+            position: relative;
+            max-width: 90%;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+            .page-header::before {
+                content: '';
+                position: absolute;
+                top: -50px;
+                right: -50px;
+                width: 200px;
+                height: 200px;
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 50%;
+            }
+
+            .page-header::after {
+                content: '';
+                position: absolute;
+                bottom: -50px;
+                left: -50px;
+                width: 200px;
+                height: 200px;
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 50%;
+            }
+
+            .page-header h1 {
+                font-size: 3rem;
+                font-weight: 800;
+                margin-bottom: 1rem;
+                background: linear-gradient(45deg, white, var(--accent-color));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                position: relative;
+                z-index: 1;
+            }
+
+            .page-header p {
+                font-size: 1.2rem;
+                opacity: 0.9;
+                max-width: 600px;
+                margin: 0 auto;
+                position: relative;
+                z-index: 1;
+            }
+
+        .header-icon {
+            font-size: 4rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .content-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+            .content-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+            }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+            .card-header i {
+                font-size: 2rem;
+                margin-left: 1rem;
+            }
+
+            .card-header h3, .card-header h4 {
+                margin: 0;
+                font-weight: 700;
+            }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--glass-border);
+            align-items: center;
+        }
+
+            .info-item:last-child {
+                border-bottom: none;
+            }
+
+        .info-label {
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .info-value {
+            font-weight: 400;
+            color: var(--accent-color);
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .table-responsive {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table {
+            margin-bottom: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+        }
+
+            .table thead th {
+                background: var(--accent-color);
+                color: white;
+                border: none;
+                font-weight: 700;
+                text-align: center;
+                padding: 1rem;
+            }
+
+            .table tbody td {
+                background: var(--glass-bg);
+                color: white;
+                border: 1px solid var(--glass-border);
+                text-align: center;
+                padding: 0.75rem;
+                vertical-align: middle;
+            }
+
+            .table tbody tr:hover {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+        .gpa-value {
+            font-weight: 700;
+            color: var(--success-color);
+            font-size: 1.1rem;
+        }
+
+        .grade-excellent {
+            background: var(--success-color);
+        }
+
+        .grade-very-good {
+            background: var(--info-color);
+        }
+
+        .grade-good {
+            background: var(--warning-color);
+            color: black;
+        }
+
+        .grade-acceptable {
+            background: var(--accent-color);
+        }
+
+        .grade-fail {
+            background: var(--danger-color);
+        }
+
+        .converter-card {
+            background: linear-gradient(135deg, var(--glass-bg), rgba(255, 255, 255, 0.05));
+        }
+
+        .converter-section {
+            margin-bottom: 2rem;
+        }
+
+            .converter-section:last-child {
+                margin-bottom: 0;
+            }
+
+            .converter-section h6 {
+                font-weight: 700;
+                color: var(--accent-color);
+                margin-bottom: 1rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid var(--glass-border);
+            }
+
+        .form-control, .form-select {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+            .form-control:focus, .form-select:focus {
+                background: var(--glass-bg);
+                border-color: var(--accent-color);
+                box-shadow: 0 0 0 0.2rem rgba(243, 156, 18, 0.25);
+                color: white;
+            }
+
+            .form-control::placeholder {
+                color: rgba(255, 255, 255, 0.6);
+            }
+
+        .result-display {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .conversion-result {
+            text-align: center;
+            width: 100%;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+            .result-item:last-child {
+                margin-bottom: 0;
+            }
+
+        .btn-enhanced {
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary-enhanced {
+            background: linear-gradient(45deg, var(--accent-color), #e67e22);
+            color: white;
+        }
+
+            .btn-primary-enhanced:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 25px rgba(243, 156, 18, 0.4);
+            }
+
+        .btn-outline-enhanced {
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+            .btn-outline-enhanced:hover {
+                background: var(--accent-color);
+                color: white;
+                transform: translateY(-3px);
+            }
+
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid var(--success-color);
+        }
+
+            .tip-item:last-child {
+                margin-bottom: 0;
+            }
+
+            .tip-item i {
+                color: var(--success-color);
+                margin-left: 1rem;
+                margin-top: 0.25rem;
+                font-size: 1.2rem;
+            }
+
+        .tip-content {
+            flex: 1;
+        }
+
+            .tip-content strong {
+                color: var(--accent-color);
+            }
+
+        keyframes fadeInUp {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        media (max-width: 991.98px) {
+            .page-header h1
+
+        {
+            font-size: 2.5rem;
+        }
+
+        .content-card {
+            padding: 1.5rem;
+        }
+
+        }
+
+        media (max-width: 767.98px) {
+            body
+
+        {
+            padding-top: 70px;
+        }
+
+        .page-header {
+            padding: 1rem 0;
+        }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .page-header p {
+                font-size: 1rem;
+            }
+
+        .content-card {
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+            .card-header i {
+                margin: 0 0 0.5rem 0;
+            }
+
+        .info-item {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.5rem;
+        }
+
+        .table {
+            font-size: 0.9rem;
+        }
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-4">
+
+        <header class="page-header">
+            <div class="header-icon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <h1>معلومات النظام</h1>
+            <p>تعرف على كيفية عمل نظام حساب المعدل التراكمي وطريقة التحويل</p>
+        </header>
+
+        <div class="row">
+
+            <div class="col-lg-8">
+
+                <!-- معلومات نظام التقدير -->
+                <section class="content-card fade-in-up">
+                    <div class="card-header">
+                        <i class="fas fa-graduation-cap text-warning"></i>
+                        <h3>معلومات نظام التقدير</h3>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-label">الجامعة:</span>
+                                <span class="info-value">جامعة المنصورة</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">الكلية:</span>
+                                <span class="info-value">كلية العلوم</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">النظام:</span>
+                                <span class="info-value">الساعات المعتمدة</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <span class="info-label">نظام GPA:</span>
+                                <span class="info-value">من 0 إلى 5.0</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">نظام الدرجات:</span>
+                                <span class="info-value">من 0 إلى 100</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">أقل درجة للنجاح:</span>
+                                <span class="info-value">60%</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- جدول التقديرات -->
+                <section class="content-card fade-in-up">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar text-success"></i>
+                        <h3>جدول التقديرات</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>الدرجة</th>
+                                    <th>(GPA)</th>
+                                    <th>التقدير</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>85 : 100</strong></td>
+                                    <td><span class="gpa-value">3.5 : 5</span></td>
+                                    <td>امتياز (أ)</td>
+                                    <td><span class="badge grade-excellent">ناجح</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>75 - 84</strong></td>
+                                    <td><span class="gpa-value">2.5 : 3.5</span></td>
+                                    <td>جيد جدا (ب)</td>
+                                    <td><span class="badge grade-very-good">ناجح</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>65 : 74</strong></td>
+                                    <td><span class="gpa-value">1.5 : 2.5</span></td>
+                                    <td>جيد (ج)</td>
+                                    <td><span class="badge grade-good">ناجح</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>60 - 64</strong></td>
+                                    <td><span class="gpa-value">1 : 1.5</span></td>
+                                    <td>مقبول (د)</td>
+                                    <td><span class="badge grade-acceptable">ناجح</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>أقل من 60</strong></td>
+                                    <td><span class="gpa-value">0.0</span></td>
+                                    <td>راسب (ر)</td>
+                                    <td><span class="badge grade-fail">راسب</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!--شرح المعادلات-->
+                <section class="content-card fade-in-up">
+                    <div class="card-header">
+                        <i class="fas fa-calculator text-info"></i>
+                        <h3>شرح المعادلات</h3>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-warning mb-3">تحويل درجة المادة إلى GPA:</h5>
+                            <div class="formula mb-3">GPA = (الدرجة - 50) / 10</div>
+                            <p class="text-muted">مثال: درجة 80% → GPA = (80 - 50)/10 = 3.0</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-warning mb-3">حساب نقاط المادة:</h5>
+                            <div class="formula mb-3">النقاط = ((الدرجة-50)/10) × عدد ساعات المادة</div>
+                            <p class="text-muted">مثال: GPA 3.0 × 3 ساعات = 9 نقطة</p>
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                    <h5 class="text-warning mb-3">حساب المعدل التراكمي GPA:</h5>
+                    <div class="formula mb-3">المعدل التراكمي = مجموع نقاط المواد ÷ مجموع الساعات</div>
+                    <p class="text-muted">
+                        مثال: إذا كان لديك 48 نقطة من 17 ساعة، فالمعدل = 48 ÷ 15 = 2.82
+                    </p>
+                </section>
+
+                <!--نصائح مهمة -->
+                <section class="content-card fade-in-up">
+                    <div class="card-header">
+                        <i class="fas fa-lightbulb text-warning"></i>
+                        <h4>نصائح مهمة</h4>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="tip-content">
+                            <strong>تأكد من البيانات:</strong>
+                            <p>تأكد من إدخال عدد الساعات الصحيح لكل مادة</p>
+                            <p>تأكد من عدم احتساب ساعات المواد الثقافية مثل القضايا والجودة في الساعات المكتسبة أو حتى ساعات الفصل الجديد لأنهم لا تضاف إلى معادلة حساب ال GPA</p>
+                        </div>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="tip-content">
+                            <strong>التوازن في المواد:</strong>
+                            <p>يجب أن يكون مجموع ساعات المواد مساوياً للساعات المسجلة</p>
+                        </div>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="tip-content">
+                            <strong>دقة الحساب:</strong>
+                            <p>النتائج تعتمد على معادلة رياضية دقيقة ومعتمدة من دليل الطالب الخاص بالكلية</p>
+                        </div>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="tip-content">
+                            <strong>درجات الرأفة:</strong>
+                            <p>في حال نزول درجة النجاح تحت الـ 60 بيتم احتساب المادة داخل معادلة المعدل بـ 60 درجة</p>
+                        </div>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="tip-content">
+                            <strong>نسبة الخطأ:</strong>
+                            <p>لتجنب نسبة الخطأ التي تقع نتيجة تسجيل المادة أكثر من مرة قم بزيادة من 1-2 درجة على كل مادة بعد الاحتساب</p>
+                        </div>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="tip-content">
+                            <strong>حفظ النتائج:</strong>
+                            <p>يمكن تحميل النتيجة للاحتفاظ والرجوع إليها</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <aside class="col-lg-4">
+
+                <!-- تحويلات على السريع -->
+                <section class="content-card converter-card fade-in-up">
+                    <div class="card-header">
+                        <i class="fas fa-exchange-alt text-info"></i>
+                        <h4>تحويلات على السريع</h4>
+                    </div>
+
+                    <div class="converter-section">
+                        <h6>تحويل درجة المادة إلى GPA ونقاط</h6>
+                        <div class="input-group mb-3">
+                            <input type="number" class="form-control" id="gradeInput"
+                                   placeholder="أدخل الدرجة (60-100)" min="0" max="100">
+                            <button class="btn btn-primary-enhanced" onclick="convertGrade()">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                        </div>
+                        <div id="gradeResult" class="result-display">
+                            <span class="text-muted">أدخل درجة للتحويل</span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="converter-section">
+                        <h6>اعرف تقديرك</h6>
+                        <div class="input-group mb-3">
+                            <input type="number" class="form-control" id="gpaInput"
+                                   placeholder="أدخل GPA (0-5)" min="0" max="5" step="0.01">
+                            <button class="btn btn-primary-enhanced" onclick="convertGPA()">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                        </div>
+                        <div id="gpaResult" class="result-display">
+                            <span class="text-muted">أدخل GPA للتحويل</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- إجراءات سريعة -->
+                <section class="content-card fade-in-up">
+                    <div class="card-header">
+                        <i class="fas fa-rocket text-danger"></i>
+                        <h4>إجراءات سريعة</h4>
+                    </div>
+                    <div class="d-grid gap-3">
+                        <a href="~/GPA/Index" class="btn btn-primary-enhanced btn-enhanced">
+                            <i class="fas fa-calculator me-2"></i>
+                            ابدأ حساب المعدل
+                        </a>
+                        <a href="~/Home/Index" class="btn btn-outline-enhanced btn-enhanced">
+                            <i class="fas fa-home me-2"></i>
+                            العودة للرئيسية
+                        </a>
+                        <button class="btn btn-outline-enhanced btn-enhanced" onclick="showExamples()">
+                            <i class="fas fa-book me-2"></i>
+                            أمثلة تطبيقية
+                        </button>
+                    </div>
+                </section>
+
+                <!--نصيحة على السريع -->
+                <section class="content-card fade-in-up">
+                    <div class="card-header">
+                        <i class="fas fa-thumbtack text-warning"></i>
+                        <h4>نصيحة على السريع</h4>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="tip-content">
+                            <p>حاول متخليش اللي بيحصل لك وبتشوفه في الكلية يأثر على حياتك الكلية ما هي إلا وقت وهيعدي 4 سنين 5 سنين مش فارقة المهم صحتك النفسية</p>
+                        </div>
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+
+        <!--  أمثلة تطبيقية -->
+        <div class="modal fade" id="examplesModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content bg-dark text-light">
+                    <div class="modal-header border-secondary">
+                        <h5 class="modal-title">
+                            <i class="fas fa-book text-warning me-2"></i>
+                            أمثلة تطبيقية
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body" id="examplesContent">
+                        <!--  JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-5 py-3"
+                style="background: rgba(30, 58, 88, 0.9);
+                       color: #fff;
+                       border-top: 1px solid rgba(255,255,255,0.2);">
+            <p class="mb-0">
+                هذا العمل صدقة جارية عن أخي محمود فوزي
+            </p>
+            <small class="text-light">نسألكم الدعاء</small>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Grade 
+        function convertGrade() {
+            const grade = parseFloat(document.getElementById('gradeInput').value);
+            const resultDiv = document.getElementById('gradeResult');
+
+            if (!grade && grade !== 0) {
+                resultDiv.innerHTML = '<span class="text-muted">أدخل درجة للتحويل</span>';
+                return;
+            }
+
+            if (grade < 60 || grade > 100) {
+                resultDiv.innerHTML = '<div class="text-danger text-center">أدخل درجة صحيحة بين 60 و 100</div>';
+                return;
+            }
+
+            const gpa = ((grade - 50)/10).toFixed(2);
+            const points2Hour = (gpa * 2).toFixed(2);
+            const points3Hours = (gpa * 3).toFixed(2);
+
+            // Determine grade 
+            let status = '';
+            let statusColor = '';
+            if (grade >= 85) {
+                status = 'ممتاز';
+                statusColor = 'text-success';
+            } else if (grade >= 75) {
+                status = 'جيد جداً';
+                statusColor = 'text-info';
+            } else if (grade >= 65) {
+                status = 'جيد';
+                statusColor = 'text-warning';
+            } else if (grade >= 60) {
+                status = 'مقبول';
+                statusColor = 'text-warning';
+            } else {
+                status = 'راسب';
+                statusColor = 'text-danger';
+            }
+
+            resultDiv.innerHTML = `
+                <div class="conversion-result">
+                    <div class="result-item">
+                        <strong class="text-info">GPA:</strong>
+                        <span class="text-warning fs-5">${gpa}</span>
+                    </div>
+                    <div class="result-item">
+                        <strong class="text-info">التقدير:</strong>
+                        <span class="${statusColor}">${status}</span>
+                    </div>
+                    <div class="result-item">
+                        <strong class="text-info">نقاط/ساعتين:</strong>
+                        <span class="text-success">${points2Hour}</span>
+                    </div>
+                    <div class="result-item">
+                        <strong class="text-info">نقاط/3 ساعات:</strong>
+                        <span class="text-primary">${points3Hours}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // GPA Conversion Function
+        function convertGPA() {
+            const gpa = parseFloat(document.getElementById('gpaInput').value);
+            const resultDiv = document.getElementById('gpaResult');
+
+            if (!gpa && gpa !== 0) {
+                resultDiv.innerHTML = '<span class="text-muted">أدخل GPA للتحويل</span>';
+                return;
+            }
+
+            if (gpa < 0 || gpa > 5) {
+                resultDiv.innerHTML = '<div class="text-danger text-center">أدخل GPA صحيح بين 0 و 5</div>';
+                return;
+            }
+
+            let status = '';
+            let statusColor = '';
+            if (gpa >= 3.5) {
+                status = 'ممتاز';
+                statusColor = 'text-success';
+            } else if (gpa >= 2.5) {
+                status = 'جيد جداً';
+                statusColor = 'text-info';
+            } else if (gpa >= 1.5) {
+                status = 'جيد';
+                statusColor = 'text-warning';
+            } else if (gpa >= 1.0) {
+                status = 'مقبول';
+                statusColor = 'text-warning';
+            } else {
+                status = 'راسب';
+                statusColor = 'text-danger';
+            }
+
+            resultDiv.innerHTML = `
+                <div class="conversion-result">
+                    <div class="result-item">
+                        <strong class="text-info">التقدير:</strong>
+                        <span class="${statusColor}">${status}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        //  أمثلة تطبيقية
+        function showExamples() {
+            const examplesContent = document.getElementById('examplesContent');
+            examplesContent.innerHTML = `
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="content-card">
+                            <h5 class="text-warning mb-3">مثال 1: حساب المعدل الفصلي للترم</h5>
+                            <p class="mb-3">طالب درس 6 مواد:</p>
+                            <ul class="list-unstyled">
+                                <li>• تفاضل 1: 80% (3 ساعات) = 3 × 3 = 9 نقطة</li>
+                                <li>• ميكانيكا 1: 78% (3 ساعات) = 2.8 × 3 = 8.4 نقطة</li>
+                                <li>• الكيمياء 2: 60% (3 ساعات) = 1 × 3 = 3 نقطة</li>
+                                <li>• خواص مادة: 65% (3 ساعات) = 1.5 × 3 = 4.5 نقطة</li>
+                                <li>• كهربية: 70% (3 ساعات) = 2 × 3 = 6 نقطة</li>
+                                <li>• قضايا اجتماعية: 90% (2 ساعات) = 4 × 2 = 8 نقطة (لا تضاف)</li>
+                            </ul>
+                            <hr>
+                            <p><strong>المجموع:</strong> 30.9 نقطة من 15 ساعة تم حذف ساعتين الخاصة بالقضايا</p>
+                            <p><strong>المعدل الفصلي لهذا الترم:</strong> 30.9 ÷ 15 = <span class="text-success">2.06</span></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="content-card">
+                            <h5 class="text-warning mb-3">مثال 2: الوصول لمعدل مستهدف</h5>
+                            <p class="mb-3">طالب معدله الحالي 0.76 من 26 ساعة، ويريد الوصول لمعدل 1 بعد تسجيل 12 ساعة جديدة أي 4 مواد بـ3 ساعات:</p>
+                            <ul class="list-unstyled">
+                                <li>• النقاط الحالية: 0.76 × 26 = 19.76 نقطة</li>
+                                <li>• النقاط المطلوبة: 1 × (26 + 12) = 38 نقطة</li>
+                                <li>• النقاط المطلوبة هذا الترم: 38 - 19.76 = 18.24 نقطة</li>
+                                <li>• الدرجة المطلوبة لكل مادة = 65% أي لكل مادة بـ3 ساعات 4.56 نقطة</li>
+                            </ul>
+                            <hr>
+                            <p class="text-warning"><strong>النتيجة:</strong> يحتاج درجة 65% في جميع المواد!</p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="content-card p-3">
+                            <h5 class="text-warning mb-3">في حالة تسجيلك سمر</h5>
+                            <ul class="list-unstyled">
+                                <li>• هيكون في نسبة خطأ فحاول تتفاداها بزيادة درجة أو درجتين على كل مادة</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const modal = new bootstrap.Modal(document.getElementById('examplesModal'));
+            modal.show();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const gradeInput = document.getElementById('gradeInput');
+            const gpaInput = document.getElementById('gpaInput');
+
+            gradeInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    convertGrade();
+                }
+            });
+
+            gpaInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    convertGPA();
+                }
+            });
+
+            gradeInput.addEventListener('input', function() {
+                if (this.value) {
+                    setTimeout(convertGrade, 300);
+                }
+            });
+
+            gpaInput.addEventListener('input', function() {
+                if (this.value) {
+                    setTimeout(convertGPA, 300);
+                }
+            });
+
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            const cards = document.querySelectorAll('.fade-in-up');
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
